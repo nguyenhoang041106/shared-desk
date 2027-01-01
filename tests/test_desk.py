@@ -332,6 +332,22 @@ class Copies(Base):
         self.assertEqual([t["state"] for t in self.desk().tasks], ["working"] * 2)
         self.assertEqual(len({t["key"] for t in self.desk().tasks}), 2)
 
+    def test_refused_carry_on_keeps_its_task(self):
+        self.add("One", "Two")
+        self.run_desk("next")
+        a, b, c = (Chat(self, n) for n in "abc")
+        a.stage(), c.stage()
+        self.assertIn("TASK 1", a.run("carry-on"))
+        c.run("carry-on")
+        b.do("next")
+        with self.assertRaises(Refused):
+            a.put_back()
+        a.stage()
+        self.assertIn("TASK 1", a.run("again"))     # not a question, although two are in work now
+        a.put_back()
+        c.stage()
+        self.assertIn("took task 1 over first", c.run("again", ok=False))
+
     def test_refused_done_is_repeated(self):
         self.add("One", "Two")
         a, b = Chat(self, "a"), Chat(self, "b")

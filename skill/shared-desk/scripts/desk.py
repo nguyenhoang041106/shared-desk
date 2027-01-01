@@ -330,11 +330,17 @@ def next_task(desk, number, moment, key):
     raise Problem("No task is free.\n" + board(desk, moment))
 
 
-def carry_on(desk, number, moment, key):
+def carry_on(desk, number, moment, key, call):
+    if "took" in call:                          # repeated: the same task, unless it moved on
+        number = call["took"]
+        if desk.need(number)["key"] != call["from"]:
+            raise Problem(f"Another chat took task {number} over first. Nothing was changed. Tell the user.")
     if number:
+        call["from"] = desk.need(number)["key"]
         return take(desk, desk.need(number), moment, key)
     working = [t for t in desk.tasks if t["state"] == "working"]
     if len(working) == 1:
+        call["from"] = working[0]["key"]
         return take(desk, working[0], moment, key)
     if not working:
         raise Problem("No task stopped halfway.\n" + board(desk, moment))
@@ -432,8 +438,11 @@ def line(desk, task, moment):
     if state == "waiting":
         state = "waits for the user: " + shorten(task["waits for"], 100)
     elif state == "working":
-        state = ("stopped halfway" if desk.stopped(task, moment) else "in work") \
-            + f", saved {task['saved'][5:]}"
+        state = "stopped halfway" if desk.stopped(task, moment) else "in work"
+        if task["saved"]:
+            last = datetime.strptime(task["saved"], "%Y-%m-%d %H:%M")
+            minutes = max(0, int((moment - last).total_seconds() // 60))
+            state += f", last save {minutes} min ago" if minutes < 180 else f", last save {task['saved']}"
     elif desk.blocked(task):
         state = "after " + ", ".join(map(str, desk.blocked(task)[:5]))
     return f"{task['number']}. {shorten(task['title'], TITLE)} ({state})"
@@ -469,7 +478,7 @@ def run(desk, call, moment):
     elif name == "next":
         said = next_task(desk, number, moment, key)
     elif name == "carry-on":
-        said = carry_on(desk, number, moment, key)
+        said = carry_on(desk, number, moment, key, call)
     elif name == "save":
         said = save(desk, target, given, moment, call["wait"], call["release"])
     elif name == "done":
