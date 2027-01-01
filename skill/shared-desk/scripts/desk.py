@@ -301,7 +301,7 @@ def take(desk, task, moment, key):
     elif was == "working":
         out.append("An earlier chat took it and left no note. "
                    f"Look for files with {task['number']:04d} in front in Files.")
-    out.append(f"Its files: Files/{task['number']:04d} [name]")
+    out.append(f"Name its files like: Files/{task['number']:04d} short name.docx")
     waiting = [t for t in desk.tasks if t["state"] == "waiting"]
     counts = f"Others: {sum(t['state'] == 'open' for t in desk.tasks)} open, " \
              f"{sum(t['state'] == 'working' for t in desk.tasks) - 1} in work, " \
@@ -365,7 +365,7 @@ def save(desk, key, text, moment, wait, release):
 
 def finish(desk, task, moment, text, word):
     number, title = task["number"], task["title"]
-    path = f"Done/{number:04d} {file_title(title)} - {desk.revision}.md"
+    path = f"Done/{number:04d} {file_title(title)}.md"
     out = [f"# {number}. {title}", "", f"{word}: {stamp(moment)}", ""]
     for heading, body in (("Result", desk.fit(task, "result", text, NOTE)), ("Goal", task["goal"]),
                           ("Read first", "\n".join(task["read"])),
@@ -374,7 +374,7 @@ def finish(desk, task, moment, text, word):
             out += [f"## {heading}", "", body, ""]
     desk.files[path] = "\n".join(out)
     if task["earlier"]:
-        desk.files[f"Done/{number:04d} earlier notes - {desk.revision}.md"] = task["earlier"] + "\n"
+        desk.files[f"Done/{number:04d} earlier notes.md"] = task["earlier"] + "\n"
     desk.tasks.remove(task)
     desk.lately.insert(0, f"{stamp(moment)[:10]} {word.lower()}: {number}. {title}")
     del desk.lately[5:]
@@ -598,6 +598,8 @@ def on_copy(staged, out, call, moment):
             raise Problem(f"Another chat got task {took} first, so this chat never held it. Nothing was "
                           "changed. Keep what you made as a new file in Files, tell the user, and run "
                           "next on the fresh copy if there is more to do.")
+        if took and took != one["took"]:
+            said = f"Another chat got task {took} first. Forget it, this is yours:\n{said}"
     files["Desk.md"] = desk.text()
     for name in old["files"]:                   # what the last command left here
         if name not in files and os.path.isfile(os.path.join(out, *name.split("/"))):

@@ -325,6 +325,7 @@ class Copies(Base):
             a.put_back()
         a.stage()
         said = a.run("again")
+        self.assertIn("Another chat got task 1 first. Forget it", said)
         self.assertIn("TASK 2", said)
         a.put_back()
         self.assertEqual([t["state"] for t in self.desk().tasks], ["working"] * 2)
