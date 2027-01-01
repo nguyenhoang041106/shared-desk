@@ -20,14 +20,14 @@ If the desk folder is open to your code directly, skip all that and add `--folde
 
 - **"Put this on the desk: ..."** Run `add` with JSON on standard input: `[{"title": "...", "goal": "what finished looks like, facts, limits", "read": ["vault note or file path"], "after": "above"}]`. Write the goal for a chat that knows nothing of this one. Split only work too big for one chat. `after` is only for a task that needs another's result: a task number, or "above" for the one before it in this list. Ask him now about anything he left open, and check that the named files exist.
 - **"Next task"** Run `next` (or `next 12`). Do that one task, then stop.
-- **"Carry on"** Run `carry-on` (or `carry-on 12`). Go on from the handover note; do not redo what it says is done.
+- **"Carry on"** Run `carry-on` (or `carry-on 12`). Go on from the handover note; do not redo what it says is done. New wishes he adds when you take a task go into a `save` at once.
 - **An answer or a change to a task no chat holds** Run `tell 12` with his words on standard input.
 - **Anything about the board** Run `board`. Also `first 12` (to the top) and `drop 12` (off the desk, text kept).
 
 ## While you work
 
-- Read only what the task names under "Read first". `Done/` and `Files/` paths are in the desk folder, others in his vault. Never list `Done` or `Files` whole; filter by the four-digit task number or a word of the title.
-- Put finished files in `Files/`, named as shown, no subfolders, before the note that mentions them.
+- Read only what the task names under "Read first". `Done/` and `Files/` paths are in the desk folder, others in his vault, `~/Documents/Second Brain`. Never list `Done` or `Files` whole; filter by the four-digit task number or a word of the title.
+- Put finished files in `Files/`, named as shown, no subfolders, before the note that mentions them. Check that the answer to a commit names every file.
 - Work in the language the task is written in. Guess and say so where a wrong guess costs little.
 - After each real step, and before anything long, save a note (not for a task you finish in one go): `save KEY <<'END'` ... `END`. It replaces the last note, so write the whole state: done, decided and why, exact next step, file names. At most 1,500 characters.
 - He wants to stop? Save with `--release`; any chat can take the task then.

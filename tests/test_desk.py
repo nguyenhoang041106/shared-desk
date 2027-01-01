@@ -107,6 +107,7 @@ class Everyday(Base):
         said = self.run_desk("next")                # the oldest stopped one comes first
         self.assertIn("TASK 1", said)
         self.assertIn("left no note", said)
+        self.assertIn("last at 2027-01-01 09:00, now it is 12:01", said)
 
     def test_two_in_work_asks_which(self):
         self.add("One", "Two")

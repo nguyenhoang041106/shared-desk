@@ -284,7 +284,7 @@ def add(desk, given, moment, key):
 
 
 def take(desk, task, moment, key):
-    was = task["state"]
+    was, saved = task["state"], task["saved"]
     task.update(state="working", key=key, saved=stamp(moment))
     question, task["waits for"] = task["waits for"], ""
     # Cut again here: somebody may have typed more into Desk.md by hand.
@@ -295,11 +295,13 @@ def take(desk, task, moment, key):
         out.append("Read first: " + shorten(" | ".join(task["read"]), READ))
     if was == "waiting":
         out.append(f"It waited for the user's answer to: {shorten(question, QUESTION)}")
+    if was == "working":
+        out.append(f"Taken over. The chat before wrote to the desk last at {saved}, now it is {stamp(moment)[11:]}.")
     if task["note"]:
         out += ["Handover note of the chat before:",
                 shorten(task["note"], NOTE, "\n(Cut. The rest is in Desk.md.)")]
     elif was == "working":
-        out.append("An earlier chat took it and left no note. "
+        out.append("It left no note. "
                    f"Look for files with {task['number']:04d} in front in Files.")
     out.append(f"Name its files like: Files/{task['number']:04d} short name.docx")
     waiting = [t for t in desk.tasks if t["state"] == "waiting"]
