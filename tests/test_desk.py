@@ -198,7 +198,9 @@ class Limits(Base):
         before = self.text()
         self.assertIn("40", self.run_desk("add", given='{"title":"x"}', ok=False))
         self.assertEqual(before, self.text())
-        self.assertIn("and 28 more open", self.run_desk("board"))
+        seen = "".join(self.run_desk("board", page) for page in ("", "2", "3", "4"))
+        self.assertIn("40 tasks, page 4 of 4", seen)
+        self.assertEqual(len(set(re.findall(r"^(\d+)\. ", seen, re.M))), 40)
 
     def test_hand_written_giant_is_cut_on_screen(self):
         self.write(START.replace("## Done", "## 1. " + "T" * 500 + "\n\nstate: open\nread: " + "r" * 9000 +

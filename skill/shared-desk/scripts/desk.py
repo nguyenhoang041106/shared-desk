@@ -10,7 +10,7 @@ this program, which prints a capped amount of text however large the desk gets.
     desk.py save KEY       handover note on standard input
     desk.py done KEY       result on standard input
     desk.py tell N         the user's words about task N on standard input
-    desk.py board          show the board
+    desk.py board [PAGE]   show the board, twelve tasks to a page
     desk.py first N        move task N to the top
     desk.py drop N         take task N off the desk
     desk.py again          repeat the last change on a fresh copy of Desk.md
@@ -303,7 +303,7 @@ def take(desk, task, moment, key):
     elif was == "working":
         out.append("It left no note. "
                    f"Look for files with {task['number']:04d} in front in Files.")
-    out.append(f"Name its files like: Files/{task['number']:04d} short name.docx")
+    out.append(f"Name its files like: Files/{task['number']:04d} short name.ext")
     waiting = [t for t in desk.tasks if t["state"] == "waiting"]
     counts = f"Others: {sum(t['state'] == 'open' for t in desk.tasks)} open, " \
              f"{sum(t['state'] == 'working' for t in desk.tasks) - 1} in work, " \
@@ -448,14 +448,16 @@ def line(desk, task, moment):
     return f"{task['number']}. {shorten(task['title'], TITLE)} ({state})"
 
 
-def board(desk, moment):
+def board(desk, moment, page=1):
     if not desk.tasks:
         return "The desk is empty."
     rank = {"waiting": 0, "working": 1, "open": 2}
     ordered = sorted(desk.tasks, key=lambda t: rank[t["state"]])
-    shown = [line(desk, t, moment) for t in ordered[:BOARD_LINES]]
-    if len(ordered) > len(shown):
-        shown.append(f"and {len(ordered) - len(shown)} more open")
+    pages = (len(ordered) + BOARD_LINES - 1) // BOARD_LINES
+    page = min(max(page, 1), pages)
+    shown = [line(desk, t, moment) for t in ordered[(page - 1) * BOARD_LINES:page * BOARD_LINES]]
+    if pages > 1:
+        shown.append(f"{len(ordered)} tasks, page {page} of {pages}")
     return "\n".join(shown)
 
 
@@ -635,7 +637,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="desk.py", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=CHANGES + ("board", "again"))
-    parser.add_argument("target", nargs="?", default="", help="task number or key")
+    parser.add_argument("target", nargs="?", default="", help="task number, key or page")
     parser.add_argument("--wait", default="", metavar="QUESTION", help="save: the user has to answer")
     parser.add_argument("--release", action="store_true", help="save: give the task back")
     parser.add_argument("--folder", help="the desk folder itself, when it can be opened from here")
@@ -648,7 +650,8 @@ def main(argv=None):
             "release": args.release, "stamp": "".join(secrets.choice(ALPHABET) for _ in range(5))}
     try:
         if args.command == "board":
-            said = board(Desk.read(load(args.folder or args.staged)[1]), now())
+            said = board(Desk.read(load(args.folder or args.staged)[1]), now(),
+                         int(args.target) if args.target.isdigit() else 1)
         elif args.folder:
             if args.command == "again":
                 raise Problem("With --folder, just run the command again.")

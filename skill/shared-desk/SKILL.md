@@ -20,9 +20,9 @@ If the desk folder is open to your code directly, skip all that and add `--folde
 
 - **"Put this on the desk: ..."** Run `add` with JSON on standard input: `[{"title": "...", "goal": "what finished looks like, facts, limits", "read": ["vault note or file path"], "after": "above"}]`. Write the goal for a chat that knows nothing of this one. Split only work too big for one chat. `after` is only for a task that needs another's result: a task number, or "above" for the one before it in this list. Ask him now about anything he left open, and check that the named files exist.
 - **"Next task"** Run `next` (or `next 12`). Do that one task, then stop.
-- **"Carry on"** Run `carry-on` (or `carry-on 12`). Go on from the handover note; do not redo what it says is done. New wishes he adds when you take a task go into a `save` at once.
+- **"Carry on"** Run `carry-on` (or `carry-on 12`). Go on from the handover note; do not redo what it says is done. New wishes he adds when you take a task go into a `save` at once, unless you finish in one go.
 - **An answer or a change for a task you do not hold** Run `tell 12` with his words on standard input. If he wants it done here too, finish yours, then `next 12`.
-- **Anything about the board** Run `board`. Also `first 12` (to the top) and `drop 12` (off the desk, text kept).
+- **Anything about the board** Run `board`; `board 2` shows the next page. Also `first 12` (to the top) and `drop 12` (off the desk, text kept).
 
 ## While you work
 
@@ -31,7 +31,7 @@ If the desk folder is open to your code directly, skip all that and add `--folde
 - Work in the language the task is written in. Guess and say so where a wrong guess costs little.
 - After each real step, and before anything long, save a note (not for a task you finish in one go): `save KEY <<'END'` ... `END`. It replaces the last note, so write the whole state: done, decided and why, exact next step, file names. At most 1,500 characters.
 - He wants to stop? Save with `--release`; any chat can take the task then.
-- Need his answer? `save KEY --wait "the question"` with the note as always, then ask him here. When he answers, go on with the same key.
+- Need his answer? `save KEY --wait "the question"` with the note as always, then ask him here. When he answers, go on with the same key. Do this, not `done`, when a later task hangs on his choice.
 - Finished? Put the files back first. Then, on a fresh copy, `done KEY <<'END'` with the result in a few lines and the file names. Tell him the result, not how the desk works.
 - "Key holds no task" means another chat took over. Stop saving, tell him.
 

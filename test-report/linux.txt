@@ -1,0 +1,36 @@
+test_killed_halfway_leaves_a_whole_desk (__main__.AtOnce.test_killed_halfway_leaves_a_whole_desk) ... ok
+test_twelve_programs_at_the_same_moment (__main__.AtOnce.test_twelve_programs_at_the_same_moment) ... ok
+test_chat_works_on_an_old_copy (__main__.Copies.test_chat_works_on_an_old_copy) ... ok
+test_lost_race_noticed_late (__main__.Copies.test_lost_race_noticed_late) ... ok
+test_many_chats_in_random_order (__main__.Copies.test_many_chats_in_random_order) ... ok
+test_nothing_staged (__main__.Copies.test_nothing_staged) ... ok
+test_refused_carry_on_keeps_its_task (__main__.Copies.test_refused_carry_on_keeps_its_task) ... ok
+test_refused_done_is_repeated (__main__.Copies.test_refused_done_is_repeated) ... ok
+test_two_chats_never_get_the_same_task (__main__.Copies.test_two_chats_never_get_the_same_task) ... ok
+test_whole_life (__main__.Copies.test_whole_life) ... ok
+test_after (__main__.Everyday.test_after) ... ok
+test_answer_given_to_any_chat (__main__.Everyday.test_answer_given_to_any_chat) ... ok
+test_first_drop_release (__main__.Everyday.test_first_drop_release) ... ok
+test_from_add_to_done (__main__.Everyday.test_from_add_to_done) ... ok
+test_handover_to_the_next_chat (__main__.Everyday.test_handover_to_the_next_chat) ... ok
+test_question_for_the_user (__main__.Everyday.test_question_for_the_user) ... ok
+test_same_chat_goes_on_after_the_answer (__main__.Everyday.test_same_chat_goes_on_after_the_answer) ... ok
+test_stopped_without_a_note (__main__.Everyday.test_stopped_without_a_note) ... ok
+test_task_in_work_is_not_taken_by_number (__main__.Everyday.test_task_in_work_is_not_taken_by_number) ... ok
+test_two_in_work_asks_which (__main__.Everyday.test_two_in_work_asks_which) ... ok
+test_any_text_survives (__main__.HandEdits.test_any_text_survives) ... ok
+test_not_utf8 (__main__.HandEdits.test_not_utf8) ... ok
+test_what_is_not_understood_is_never_written_over (__main__.HandEdits.test_what_is_not_understood_is_never_written_over) ... ok
+test_windows_endings_and_marker (__main__.HandEdits.test_windows_endings_and_marker) ... ok
+test_wrong_calls (__main__.HandEdits.test_wrong_calls) ... ok
+test_everything_too_long_at_once (__main__.Limits.test_everything_too_long_at_once) ... ok
+test_flat_after_a_thousand (__main__.Limits.test_flat_after_a_thousand) ... ok
+test_forty_open_tasks_at_most (__main__.Limits.test_forty_open_tasks_at_most) ... ok
+test_hand_written_giant_is_cut_on_screen (__main__.Limits.test_hand_written_giant_is_cut_on_screen) ... ok
+test_skill_rules (__main__.Packed.test_skill_rules) ... ok
+test_starting_desk_is_readable (__main__.Packed.test_starting_desk_is_readable) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 7.782s
+
+OK
