@@ -141,6 +141,18 @@ class Everyday(Base):
         self.run_desk("done", key, given="yes, done")
         self.assertEqual(self.desk().tasks, [])
 
+    def test_answer_given_to_any_chat(self):
+        self.add("One", goal="a cover")
+        self.run_desk("tell", "1", given="in blue")
+        said = self.run_desk("next")
+        self.assertIn("in blue\na cover", said)
+        self.assertIn("working on task 1", self.run_desk("tell", "1", given="x", ok=False))
+        self.run_desk("save", self.key(said), "--wait", "Dark or light?", given="draft ready")
+        self.run_desk("tell", "1", given="dark " * 300)
+        said = self.run_desk("next")
+        self.assertIn("(asked: Dark or light?): dark", said)
+        self.assertIn("draft ready", said)
+
     def test_after(self):
         self.run_desk("add", given=json.dumps([{"title": "A"}, {"title": "B", "after": "above"}]))
         key = self.key(self.run_desk("next"))

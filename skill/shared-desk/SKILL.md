@@ -11,16 +11,17 @@ description: Hoàng's shared task board for Claude chats, kept in the folder Doc
 
 1. Ask for access to `~/Documents/Claude desk` if you lack it. Copy `Desk.md` from the computer (stage it) and remember its modified time. Do this fresh before every command.
 2. Run `python3 -I <this skill's folder>/scripts/desk.py COMMAND`. It expects the copy in `/mnt/user-data/uploads/Claude desk`; otherwise add `--staged FOLDER` with the folder the copy is in.
-3. When it prints PUT BACK NOW, write the named files back to the same places in the desk folder in one commit, `Desk.md` with the modified time from step 1, before you do anything else.
+3. When it prints PUT BACK NOW, write the named files from the folder it names to the same places in the desk folder in one commit, `Desk.md` with the modified time from step 1, before you do anything else.
 4. If that commit is refused, another chat was faster. Copy `Desk.md` again, run `desk.py again`, put back. Never force it.
 
 If the desk folder is open to your code directly, skip all that and add `--folder "PATH"`.
 
 ## What he says
 
-- **"Put this on the desk: ..."** Run `add` with JSON on standard input: `[{"title": "...", "goal": "what finished looks like, facts, limits", "read": ["vault note or file path"], "after": "above"}]`. Write the goal for a chat that knows nothing of this one. Split only work too big for one chat. `after` (a task number or "above") is only for a task that needs another's result.
+- **"Put this on the desk: ..."** Run `add` with JSON on standard input: `[{"title": "...", "goal": "what finished looks like, facts, limits", "read": ["vault note or file path"], "after": "above"}]`. Write the goal for a chat that knows nothing of this one. Split only work too big for one chat. `after` is only for a task that needs another's result: a task number, or "above" for the one before it in this list. Ask him now about anything he left open, and check that the named files exist.
 - **"Next task"** Run `next` (or `next 12`). Do that one task, then stop.
 - **"Carry on"** Run `carry-on` (or `carry-on 12`). Go on from the handover note; do not redo what it says is done.
+- **An answer or a change to a task no chat holds** Run `tell 12` with his words on standard input.
 - **Anything about the board** Run `board`. Also `first 12` (to the top) and `drop 12` (off the desk, text kept).
 
 ## While you work
@@ -28,6 +29,7 @@ If the desk folder is open to your code directly, skip all that and add `--folde
 - Read only what the task names under "Read first". `Done/` and `Files/` paths are in the desk folder, others in his vault. Never list `Done` or `Files` whole; filter by the four-digit task number or a word of the title.
 - Put finished files in `Files/`, named as the task text shows, no subfolders. Commit them before the note that mentions them.
 - After each real step, and before anything long, save a note: `save KEY <<'END'` ... `END`. It replaces the last note, so write the whole state: done, decided and why, exact next step, file names. At most 1,500 characters.
+- He wants to stop? Save with `--release`; any chat can take the task then.
 - Need his answer? `save KEY --wait "the question"`, then ask him here. When he answers, go on with the same key.
 - Finished? `done KEY <<'END'` with the result in a few lines and the file names. Tell him the result, not how the desk works.
 - "Key holds no task" means another chat took over. Stop saving, tell him.

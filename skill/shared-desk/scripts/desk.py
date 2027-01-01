@@ -9,6 +9,7 @@ this program, which prints a capped amount of text however large the desk gets.
     desk.py carry-on [N]   take over a task whose chat has stopped
     desk.py save KEY       handover note on standard input
     desk.py done KEY       result on standard input
+    desk.py tell N         the user's words about task N on standard input
     desk.py board          show the board
     desk.py first N        move task N to the top
     desk.py drop N         take task N off the desk
@@ -384,6 +385,23 @@ def finish(desk, task, moment, text, word):
     return path
 
 
+def tell(desk, number, text, moment):
+    task = desk.need(number)
+    text = clean(text)
+    if not text:
+        raise Problem("There is no text. Nothing was changed.")
+    if task["state"] == "working" and not desk.stopped(task, moment):
+        raise Problem(f"A chat is working on task {number}. Nothing was changed. Ask the user to say it "
+                      "there, or take the task over with carry-on.")
+    # The newest words come first, so that a cut never takes them away.
+    asked = f" (asked: {task['waits for']})" if task["waits for"] else ""
+    task["goal"] = desk.fit(task, "goal", f"User, {stamp(moment)[:10]}{asked}: {text}\n{task['goal']}".strip(),
+                            GOAL)
+    if task["state"] == "waiting":
+        task.update(state="open", key="", **{"waits for": ""})
+    return f"Added to task {number}."
+
+
 def done(desk, key, text, moment):
     task = desk.held(key)
     text = clean(text)
@@ -430,7 +448,7 @@ def board(desk, moment):
     return "\n".join(shown)
 
 
-CHANGES = ("add", "next", "carry-on", "save", "done", "first", "drop")
+CHANGES = ("add", "next", "carry-on", "save", "done", "tell", "first", "drop")
 
 
 def run(desk, call, moment):
@@ -438,11 +456,11 @@ def run(desk, call, moment):
     desk.revision += 1
     name, target, given, key = call["name"], call["target"], call["given"], call["stamp"]
     number = None
-    if name in ("next", "carry-on", "first", "drop") and target:
+    if name in ("next", "carry-on", "tell", "first", "drop") and target:
         if not target.isdigit():
             raise Problem(f"{name} takes a task number, not '{shorten(target, 40)}'.")
         number = int(target)
-    if name in ("first", "drop") and not number or name in ("save", "done") and not target:
+    if name in ("tell", "first", "drop") and not number or name in ("save", "done") and not target:
         raise Problem(f"{name} needs a {'key' if name in ('save', 'done') else 'task number'}.")
     if name == "add":
         said = add(desk, given, moment, key)
@@ -454,6 +472,8 @@ def run(desk, call, moment):
         said = save(desk, target, given, moment, call["wait"], call["release"])
     elif name == "done":
         said = done(desk, target, given, moment)
+    elif name == "tell":
+        said = tell(desk, number, given, moment)
     elif name == "first":
         said = first(desk, number, moment)
     else:
@@ -608,7 +628,7 @@ def main(argv=None):
     parser.add_argument("--out", default=OUT, help="where the changed files go")
     parser.add_argument("--version", action="version", version=VERSION)
     args = parser.parse_args(argv)
-    given = sys.stdin.read() if args.command in ("add", "save", "done") else ""
+    given = sys.stdin.read() if args.command in ("add", "save", "done", "tell") else ""
     call = {"name": args.command, "target": args.target, "given": given, "wait": args.wait,
             "release": args.release, "stamp": "".join(secrets.choice(ALPHABET) for _ in range(5))}
     try:
