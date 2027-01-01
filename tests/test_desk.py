@@ -146,12 +146,12 @@ class Everyday(Base):
         self.add("One", goal="a cover")
         self.run_desk("tell", "1", given="in blue")
         said = self.run_desk("next")
-        self.assertIn("in blue\na cover", said)
+        self.assertIn("goes before anything below: in blue\na cover", said)
         self.assertIn("working on task 1", self.run_desk("tell", "1", given="x", ok=False))
         self.run_desk("save", self.key(said), "--wait", "Dark or light?", given="draft ready")
         self.run_desk("tell", "1", given="dark " * 300)
         said = self.run_desk("next")
-        self.assertIn("(asked: Dark or light?): dark", said)
+        self.assertIn("(asked: Dark or light?), goes before anything below: dark", said)
         self.assertIn("draft ready", said)
 
     def test_after(self):
@@ -343,7 +343,7 @@ class Copies(Base):
         with self.assertRaises(Refused):
             a.put_back()
         a.stage()
-        self.assertIn("TASK 1", a.run("again"))     # not a question, although two are in work now
+        self.assertIn("Same task as before.\nTASK 1", a.run("again"))     # not a question, although two are in work now
         a.put_back()
         c.stage()
         self.assertIn("took task 1 over first", c.run("again", ok=False))

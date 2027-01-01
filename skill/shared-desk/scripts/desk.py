@@ -81,7 +81,7 @@ def shorten(text, limit, tail="..."):
 
 def file_title(title):
     safe = re.sub(r'[<>:"/\\|?*]', " ", title)
-    return " ".join(safe.split())[:40].rstrip(" .") or "task"
+    return shorten(" ".join(safe.split()), 60, "").rstrip(" .") or "task"
 
 
 # -------------------------------------------------------------------- the desk
@@ -403,7 +403,7 @@ def tell(desk, number, text, moment):
                       "there, or take the task over with carry-on.")
     # The newest words come first, so that a cut never takes them away.
     asked = f" (asked: {task['waits for']})" if task["waits for"] else ""
-    task["goal"] = desk.fit(task, "goal", f"User, {stamp(moment)[:10]}{asked}: {text}\n{task['goal']}".strip(),
+    task["goal"] = desk.fit(task, "goal", f"User, {stamp(moment)[:10]}{asked}, goes before anything below: {text}\n{task['goal']}".strip(),
                             GOAL)
     if task["state"] == "waiting":
         task.update(state="open", key="", **{"waits for": ""})
@@ -609,7 +609,9 @@ def on_copy(staged, out, call, moment):
             raise Problem(f"Another chat got task {took} first, so this chat never held it. Nothing was "
                           "changed. Keep what you made as a new file in Files, tell the user, and run "
                           "next on the fresh copy if there is more to do.")
-        if took and took != one["took"]:
+        if took and took == one["took"]:
+            said = f"Same task as before.\n{said}"
+        elif took:
             said = f"Another chat got task {took} first. Forget it, this is yours:\n{said}"
     files["Desk.md"] = desk.text()
     for name in old["files"]:                   # what the last command left here
